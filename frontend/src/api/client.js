@@ -1,4 +1,9 @@
 const STORAGE_KEY = 'fixnear_auth_v1';
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+function apiUrl(path) {
+  return path.startsWith('http') ? path : `${API_BASE}${path}`;
+}
 
 export function getStoredAuth() {
   try {
@@ -27,7 +32,7 @@ async function refreshAccessToken() {
 
   refreshPromise = (async () => {
     try {
-      const res = await fetch('/api/auth/refresh', {
+      const res = await fetch(apiUrl('/api/auth/refresh'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: stored.refreshToken }),
@@ -65,12 +70,12 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${stored.accessToken}`;
   }
 
-  let res = await fetch(path, { ...options, headers });
+  let res = await fetch(apiUrl(path), { ...options, headers });
 
   if (res.status === 401 && stored?.refreshToken && !options._retried) {
     const newToken = await refreshAccessToken();
     if (newToken) {
-      res = await fetch(path, {
+      res = await fetch(apiUrl(path), {
         ...options,
         _retried: true,
         headers: {
