@@ -53,7 +53,7 @@ function JobStepper({ status }) {
 }
 
 export default function DashboardPage() {
-  const { user, loading: authLoading, updateProviderProfileState } = useAuth();
+  const { user, loading: authLoading, updateProviderProfileState, refreshUser } = useAuth();
   const { addToast } = useToast();
 
   const [requests, setRequests] = useState([]);
@@ -155,7 +155,20 @@ export default function DashboardPage() {
       });
       setProviderData(data.provider);
       updateProviderProfileState(data.provider);
+      await refreshUser();
       addToast('Specialist profile updated!', 'success');
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
+  const handleCancelRequest = async (requestId) => {
+    try {
+      const data = await apiFetch(`/api/requests/${requestId}`, {
+        method: 'DELETE',
+      });
+      addToast(data.message || 'Request cancelled', 'success');
+      await loadWorkspace();
     } catch (err) {
       addToast(err.message, 'error');
     }
@@ -257,6 +270,13 @@ export default function DashboardPage() {
                 onClick={() => setAdminTab('reviews')}
               >
                 Reviews ({adminData.recentReviews.length})
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${adminTab === 'users' ? 'active' : ''}`}
+                onClick={() => setAdminTab('users')}
+              >
+                Users ({adminData.users?.length || 0})
               </button>
             </div>
 
@@ -419,6 +439,38 @@ export default function DashboardPage() {
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+
+            {adminTab === 'users' && (
+              <div className="job-card table-scroll">
+                <table className="clean-table">
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th>Role</th>
+                      <th>Gurugram Sector</th>
+                      <th>Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(adminData.users || []).map((u) => (
+                      <tr key={u._id}>
+                        <td>
+                          <strong>{u.name}</strong>
+                          <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{u.email}</div>
+                        </td>
+                        <td>
+                          <span className={`role-chip ${u.role}`}>{u.role}</span>
+                        </td>
+                        <td>{u.area || 'Gurugram'}</td>
+                        <td style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                          {new Date(u.createdAt).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </>
@@ -836,6 +888,19 @@ export default function DashboardPage() {
                       )}
                     </div>
                   )}
+
+                {/* Customer Cancel Pending Request Action */}
+                {user.role === 'customer' && job.status === 'requested' && (
+                  <div style={{ marginTop: 10 }}>
+                    <button
+                      type="button"
+                      className="btn btn-danger-ghost btn-sm"
+                      onClick={() => handleCancelRequest(job._id)}
+                    >
+                      Cancel Request
+                    </button>
+                  </div>
+                )}
 
                 {/* Customer Post-Job Rating Action */}
                 {user.role === 'customer' && job.status === 'completed' && (

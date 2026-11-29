@@ -1,4 +1,5 @@
 import express from 'express';
+import User from '../models/User.js';
 import Provider from '../models/Provider.js';
 import Review from '../models/Review.js';
 import { authenticate, authorizeRoles } from '../middleware/auth.js';
@@ -147,7 +148,10 @@ router.put('/me/profile', authenticate, authorizeRoles('provider'), async (req, 
             .map((s) => s.trim())
             .filter(Boolean);
     }
-    if (area !== undefined) provider.area = area.trim();
+    if (area !== undefined) {
+      provider.area = area.trim();
+      await User.findByIdAndUpdate(req.user._id, { area: provider.area });
+    }
     if (hourlyRate !== undefined) provider.hourlyRate = Math.max(100, Number(hourlyRate));
     if (visitFee !== undefined) provider.visitFee = Math.max(0, Number(visitFee));
     if (experienceYears !== undefined) {

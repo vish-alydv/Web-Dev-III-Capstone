@@ -176,4 +176,32 @@ router.patch(
   }
 );
 
+// Customer withdraws/cancels a pending ('requested') job request
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles('customer'),
+  async (req, res) => {
+    try {
+      const serviceRequest = await ServiceRequest.findById(req.params.id);
+      if (!serviceRequest) {
+        return res.status(404).json({ message: 'Job request not found' });
+      }
+      if (serviceRequest.customer.toString() !== req.user._id.toString()) {
+        return res.status(403).json({ message: 'You can only cancel your own job requests' });
+      }
+      if (serviceRequest.status !== 'requested') {
+        return res.status(400).json({
+          message: 'Only pending ("requested") jobs can be cancelled',
+        });
+      }
+
+      await serviceRequest.deleteOne();
+      return res.json({ message: 'Job request cancelled' });
+    } catch (err) {
+      return res.status(500).json({ message: err.message || 'Failed to cancel request' });
+    }
+  }
+);
+
 export default router;
