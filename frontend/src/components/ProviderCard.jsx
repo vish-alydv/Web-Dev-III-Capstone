@@ -11,7 +11,7 @@ function initialsOf(name = 'FN') {
     .toUpperCase();
 }
 
-export default function ProviderCard({ provider, onBook, currentUser }) {
+export default function ProviderCard({ provider, onBook, currentUser, index = 0 }) {
   const name = provider.user?.name || 'Local Specialist';
   const avatarColor = provider.user?.avatarColor || '#1B4332';
   const avg = provider.averageRating ? Number(provider.averageRating).toFixed(1) : 'New';
@@ -29,7 +29,10 @@ export default function ProviderCard({ provider, onBook, currentUser }) {
   const extraSkillsCount = Math.max(0, (provider.skills || []).length - 2);
 
   return (
-    <article className={`provider-card ${isOwnListing ? 'provider-card-own' : ''}`}>
+    <article
+      className={`provider-card ${isOwnListing ? 'provider-card-own' : ''}`}
+      style={{ animationDelay: `${Math.min(index * 55, 330)}ms` }}
+    >
       <div className="provider-card-top">
         <div className="provider-card-head">
           <div className="provider-identity">

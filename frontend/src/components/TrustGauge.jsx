@@ -1,9 +1,32 @@
+import { useEffect, useState } from 'react';
+
 export default function TrustGauge({ score = 0, size = 46, dark = false }) {
   const safeScore = Math.max(0, Math.min(100, Number(score) || 0));
+  const [animatedScore, setAnimatedScore] = useState(0);
+
+  useEffect(() => {
+    let frameId;
+    const duration = 680;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      // Cubic ease-out
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setAnimatedScore(Math.round(safeScore * eased));
+      if (progress < 1) {
+        frameId = requestAnimationFrame(step);
+      }
+    };
+
+    frameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frameId);
+  }, [safeScore]);
+
   const strokeWidth = size >= 60 ? 4.5 : 3.5;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (safeScore / 100) * circumference;
+  const offset = circumference - (animatedScore / 100) * circumference;
 
   const trackStroke = dark ? 'rgba(248, 245, 240, 0.2)' : 'rgba(27, 67, 50, 0.14)';
   const valueStroke = dark
@@ -45,6 +68,7 @@ export default function TrustGauge({ score = 0, size = 46, dark = false }) {
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
+          style={{ transition: 'stroke-dashoffset 0.12s linear' }}
         />
       </svg>
       <span
@@ -56,7 +80,7 @@ export default function TrustGauge({ score = 0, size = 46, dark = false }) {
           color: textColor,
         }}
       >
-        {safeScore}
+        {animatedScore}
       </span>
     </div>
   );

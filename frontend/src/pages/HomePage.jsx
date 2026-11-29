@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import ProviderCard from '../components/ProviderCard';
 import BookingModal from '../components/BookingModal';
+import Reveal from '../components/Reveal';
 import {
   ArrowRightIcon,
   CategoryIcon,
@@ -235,7 +236,7 @@ export default function HomePage() {
             <div className="hero-scrim" />
             <div className="hero-grid">
               <div className="hero-left">
-                <div className="hero-eyebrow">
+                <div className="hero-eyebrow hero-anim-1">
                   <span className="hero-eyebrow-line" />
                   <span>
                     {user
@@ -244,7 +245,7 @@ export default function HomePage() {
                   </span>
                 </div>
 
-                <h1 className="hero-title">
+                <h1 className="hero-title hero-anim-2">
                   Skilled.
                   <br />
                   Trusted.
@@ -252,13 +253,13 @@ export default function HomePage() {
                   <span className="hero-title-italic">Across Gurugram.</span>
                 </h1>
 
-                <p className="hero-subtitle">
+                <p className="hero-subtitle hero-anim-3">
                   {user?.role === 'provider'
                     ? `Your ${providerProfile?.category || 'specialist'} profile in ${user.area} is live on FixNear. Review peer Trust rankings or jump to your Craft Desk.`
                     : 'Discover vetted plumbers, electricians, and 1-on-1 tutors across DLF Phases, Sushant Lok, and Gurugram sectors—ranked by verified neighbor ratings and completed jobs.'}
                 </p>
 
-                <form onSubmit={handleHeroSearch} className="hero-finder">
+                <form onSubmit={handleHeroSearch} className="hero-finder hero-anim-4">
                   <div className="finder-field">
                     <span className="finder-label">Service Needed</span>
                     <select
@@ -435,29 +436,32 @@ export default function HomePage() {
       {/* ==================== CATEGORY TILES ==================== */}
       <section className="section" id="specialties">
         <div className="container">
-          <div className="section-header">
-            <div>
-              <div className="section-kicker">Curated Trades</div>
-              <h2 className="section-title">Browse by Specialty</h2>
+          <Reveal>
+            <div className="section-header">
+              <div>
+                <div className="section-kicker">Curated Trades</div>
+                <h2 className="section-title">Browse by Specialty</h2>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() =>
+                  setFilters({
+                    service: 'All',
+                    area: 'All',
+                    q: '',
+                    availability: 'All',
+                    sort: 'trust',
+                  })
+                }
+              >
+                Reset all filters
+              </button>
             </div>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() =>
-                setFilters({
-                  service: 'All',
-                  area: 'All',
-                  q: '',
-                  availability: 'All',
-                  sort: 'trust',
-                })
-              }
-            >
-              Reset all filters
-            </button>
-          </div>
+          </Reveal>
 
-          <div className="category-rail">
+          <Reveal delay={70}>
+            <div className="category-rail">
             {CATEGORIES.map((cat) => {
               const active = filters.service === cat.name;
               return (
@@ -490,7 +494,8 @@ export default function HomePage() {
                 </button>
               );
             })}
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -596,12 +601,13 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="providers-grid">
-              {providers.map((p) => (
+              {providers.map((p, idx) => (
                 <ProviderCard
                   key={p._id}
                   provider={p}
                   onBook={handleBookClick}
                   currentUser={user}
+                  index={idx}
                 />
               ))}
             </div>
@@ -612,10 +618,11 @@ export default function HomePage() {
       {/* ==================== EDITORIAL TRUST SCORE SHOWCASE ==================== */}
       <section className="section" id="trust-standard" style={{ paddingTop: 18 }}>
         <div className="container">
-          <div
-            className="editorial-banner"
-            style={{ backgroundImage: `url('/images/featured-craft.jpg')` }}
-          >
+          <Reveal>
+            <div
+              className="editorial-banner"
+              style={{ backgroundImage: `url('/images/featured-craft.jpg')` }}
+            >
             <div className="editorial-banner-scrim" />
             <div className="editorial-banner-content">
               <div className="section-kicker" style={{ color: 'var(--brass-300)' }}>
@@ -661,21 +668,25 @@ export default function HomePage() {
                 )}
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ==================== VERIFIED NEIGHBORHOOD REVIEWS & TRUST CERTIFICATIONS ==================== */}
       <section className="section" style={{ paddingTop: 12 }}>
         <div className="container">
-          <div className="section-header">
-            <div>
-              <div className="section-kicker">Verified Proof</div>
-              <h2 className="section-title">Recent Neighbor Reviews</h2>
+          <Reveal>
+            <div className="section-header">
+              <div>
+                <div className="section-kicker">Verified Proof</div>
+                <h2 className="section-title">Recent Neighbor Reviews</h2>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="reviews-grid">
+          <Reveal delay={80}>
+            <div className="reviews-grid">
             {recentReviews.slice(0, 3).map((rev) => (
               <article key={rev._id} className="review-card">
                 <div>
@@ -725,9 +736,11 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+          </Reveal>
 
-          <div className="trust-cert-strip">
+          <Reveal delay={140}>
+            <div className="trust-cert-strip">
             <div className="cert-box">
               <span className="badge-icon-box">
                 <ShieldCheckIcon size={18} />
@@ -772,7 +785,8 @@ export default function HomePage() {
                 </span>
               </div>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
